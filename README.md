@@ -1,7 +1,7 @@
 # JustMergePDFinfolder
 
 ## Overview
-This repository bundles a set of PowerShell utilities for generating sample PDF documents and merging PDF collections stored on a Windows workstation. All automation happens locally; there is no web server or Node.js runtime required.
+This repository contains three PowerShell scripts. The two primary commands merge PDF files stored under a chosen folder—one combines the PDFs within each immediate subfolder, the other walks the entire tree. The third script is an optional helper that generates sample PDFs so you can try the workflow without supplying your own documents.
 
 ## Project Structure
 ```
@@ -17,14 +17,19 @@ JustMergePDFinfolder
 ```
 
 ## Prerequisites
-- PowerShell 5.1 or later (included with Windows 11)
-- Internet access the first time you run a merge script, so the PDFsharp NuGet package can be cached under `scripts/packages`
-- Arial font family installed (present on stock Windows 11)
+- Windows 11 (the scripts were authored and tested on this platform)
+- Internet access the first time you run a merge script so the PDFsharp NuGet package can be cached under `scripts/packages`
 
 ## Scripts
-- **generate-example-pdfs.ps1** — creates sample PDFs in [PDFs/ExampleShowcase](PDFs/ExampleShowcase) so you can test the merge pipeline. The repository keeps this folder empty; treat the generated files as disposable artifacts.
-- **merge-subfolder-pdfs.ps1** — merges PDFs inside each immediate child folder of [PDFs](PDFs), producing one `<folder>-merged.pdf` alongside the originals. Supports `-OutputRoot` to write results elsewhere and `-Overwrite` to refresh existing files.
-- **merge-subtree-pdfs.ps1** — walks the entire tree beneath the PDFs root and merges PDFs in every nested folder. Accepts the same switches as the non-recursive variant and skips the root container by default.
+- **merge-subfolder-pdfs.ps1** — merges the PDF files contained in each immediate child folder beneath the root you specify. The script emits one `<folder>-merged.pdf` per subfolder and leaves the originals untouched.
+  - Merge the default `PDFs` folder in place: `.\scripts\merge-subfolder-pdfs.ps1 -Verbose`
+  - Merge to a different location: `.\scripts\merge-subfolder-pdfs.ps1 -OutputRoot 'C:\Exports' -Overwrite`
+- **merge-subtree-pdfs.ps1** — walks every subdirectory under the chosen root and produces a merged PDF for each folder that contains PDFs. Useful when documents are nested several levels deep.
+  - Recursively merge the default tree: `.\scripts\merge-subtree-pdfs.ps1 -Verbose -Overwrite`
+  - Merge an alternate source tree and write results elsewhere: `.\scripts\merge-subtree-pdfs.ps1 -PdfRoot 'D:\MyDocs' -OutputRoot 'D:\Results'`
+- **generate-example-pdfs.ps1** — optional helper that drops two sample documents into [PDFs/ExampleShowcase](PDFs/ExampleShowcase) so you can trial the merge scripts without preparing input files. The repository keeps this folder empty; generated PDFs are disposable.
+  - Create the sample PDFs: `.\scripts\generate-example-pdfs.ps1`
+  - Generate then merge in one go: `.\scripts\generate-example-pdfs.ps1; .\scripts\merge-subfolder-pdfs.ps1 -Overwrite`
 
 All scripts are unsigned. If your execution policy blocks them, either invoke PowerShell with `-ExecutionPolicy Bypass` for the session or run `Set-ExecutionPolicy -Scope Process Bypass` before executing the scripts.
 
